@@ -1,5 +1,5 @@
 yaml
-name: Сборка и релиз
+name: Release and Build
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Тег релиза, например v1.0.0'
+        description: 'Release tag, e.g. v1.0.0'
         required: true
         default: 'v1.0.0'
 
@@ -24,18 +24,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Лицензии Android SDK
+      - name: Android SDK Licenses
         run: |
           yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
 
-      - name: Дать права
+      - name: Grant execute permission
         run: chmod +x gradlew
 
-      - name: Сборка APK и SDK
+      - name: Build APK and SDK
         run: |
           ./gradlew :app:assembleFullDebug :app:assembleLiteDebug :sdk:build --no-daemon
 
-      - name: Имя файла по версии
+      - name: Rename artifacts
         id: name
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
@@ -57,7 +57,7 @@ jobs:
           echo "lite=$LITE" >> "$GITHUB_OUTPUT"
           echo "sdk=$SDK" >> "$GITHUB_OUTPUT"
 
-      - name: В релиз
+      - name: Publish Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
